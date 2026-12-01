@@ -1,14 +1,99 @@
-﻿-1;-0,5;-0,25;Nevím/Neutrál/K zařazení;0,25;0,5;1
+-1;-0,5;-0,25;Nevím/Neutrál/K zařazení;0,25;0,5;1
 smrt;nehoda;uzavře;růst;vyhrál;dohoda;pomoc
 krize;hrozba;pokuta;pád;připomněl;záchrana;úspěch
-vražda;zřítil;neplatný;zlato;připomněli;vítaly;
-zranění;zřítila;;soud;připomněly;vítali;
-zraněných;sabotáž;;podepsali;obnovuje;;
-útočit;únik;;podepsaly;obnovují;;
-útočili;varovala;;jedná;obnovil;;
-zaútočili;;;demonstrace;;;
-kybernetický útok;;;protestující;;;
-útok;;;rezignoval;;;
-zabíjelo ;;;;;;
-útoku;;;;;;
-útoků;;;;;;
+vražda;zřítil;neplatný;zlato;připomněli;vítaly;pomohl
+zranění;zřítila;narušení;soud;připomněly;vítali;pomohla
+zraněných;sabotáž;propadák;podepsali;obnovuje;dohodli;pomohli
+útočit;únik;propadl;podepsaly;obnovují;dohodla;pomohly
+útočili;vadí;propadli;jedná;obnovil;dohodlo;uspěl
+zaútočili;zkolaboval;havárií;demonstrace;podpořila;dohodly;uspěla
+kybernetický útok;zkolabovalo;havárie;protestující;podpora;zachránil;uspělo
+útok;zkolabovala;zácpa;rezignoval;podpořili;zachránila;nezemřel
+zabíjelo ;zřítily;kolona;klesla;představily;zachránili;nezemřela
+útoku;zřítili;zpoždění;stávkuje;představili;zachránily;nezemřeli
+útoků;srážka;výpadek;zvolila;představila;vítala;nezemřely
+explodoval;srážce;odstávka;zvolili;potlesk;dobrovolně;záchranáři vyprostili
+explodovala;zřícení;krach;zvolen;dostavěli;dobrovolníci;oživili
+zabil;zemřel;zkrachoval;jednal;dostavěly;spolupráce;záchranáři ožiivili
+zabila;zemřela;bankrot;stávkovali;dostavěla;spoluprácí;vyprostili
+zabilo;zemětřesení;dluh;odmítl;otevřeli;partnerství;daroval
+zabily;oběť;dluhy;odvolal;otevřela;mír;darovali
+zahynul;oběti;nedostatek;odvolala;otevřely;příměří;sbírka
+zahynuli;obětí;škoda;odvolalo;otevřelo;kompromis;vybralo se
+zahynula;kyberútok;škody;inflace;nový;usmíření;solidarita
+střelba;kyberútoku;zákaz;klesl;nová;schválili;hrdina
+střílel;kyberútoky;zakázal;pokles;nové;schválili podporu;solidárnost
+střílela;srážky;omezení;prohra;modernizace;ocenění;se solidárností
+zastřelil;autonehoda;omezí;prohrál;zmodernizuje;cena;vyléčil
+zastřella;autonehodě;uzavírka;kritika;oprava;vyznamenání;vyléčili
+pobodání;bez tepla;zrušil;kritizuje;opraví;medaile;objev
+pobodal;bez vody;zrušeno;spor;rekonstrukce;rekord;průlom
+pobodala;týral;odložil;spory;investuje;rekordní;triumf
+znásilnění;týrala;odložila;neshody;dotace;postup;zlato
+únos;týráno;odloženo;neshoda;příspěvek;postoupil;šampion
+vydírání;Hackeři pronikli;komplikace;vláda;zlepšení;vítězství;mistr
+žhářství;Hackeři zaútočili;mírné oslabení;parlament;zlepšil;posílení koruny;rekordně silná koruna
+teroristický;korupce;koruna mírně oslabila;senát;zlevnění;koruna posílila;nejlepší kurz
+epidemie;krádež;koruna stagnuje;zákon;zlevní;koruna posiluje;prudké posílení koruny
+pandemie;ukradl;kolísání kurzu;novela;sleva;koruna zpevnila;koruna vystřelila
+otrava;ukradla;volatilita kurzu;schválila;nárůst;koruna zpevňuje;koruna prolomila
+otrávil;ukradlo;vyčkávání investorů;schválili;zvýšení mezd;koruna roste;úspěšná intervence
+otrávila;loupež;nejistý vývoj;projedná;nárůst mezd;růst koruny;stabilní měna
+sebevražda;podvod;opatrnost na trzích;volby;zvýšení důchodu;koruna získala;vysoká důvěra investorů
+umírá;podvodník;smíšený vývoj;kandidát;nárůst důchodu;zlevnění eura;okamžitá pomoc
+koruna se propadla;podvodnice;korekce kurzu;kandidátka;koruna mírně posílila;levnější euro;humanitární pomoc
+propad koruny;korupce;úřad uzavře;vyhlásil;mírné posílení;levnější dolar;lékař pomohl,
+pád koruny;úplatek;policie uzavře;vyhlásila;stabilizace kurzu;příliv investorů;finanční pomoc
+volný pád koruny;obvinění;silnice se uzavře;oznámil;kurz se stabilizoval;nejlepší výsledek;sbírky pomohly
+rekordně slabá koruna;obviněn;úplná uzavírka;oznámila;koruna se drží;důvěra v korunu;sbírka pomohla
+měnová krize;obviněna;částečná uzavírka,;oznámilo;koruna umazala ztráty;výrazné zlepšení;pacient nezemřel
+měnový šok;zatčení;soud zakázal;uvedl;koruna smazala ztráty;historická dohoda;řidička nezemřela
+panika na trzích;zatkl;úřad zakázal;uvedla;klid na trzích;mírová dohoda;řidič nezemřel
+výprodej koruny;zatkla;odložil rozhodnutí;uvedlo;příznivý vývoj;mezinárodní spolupráce;záchranáři vyprostili
+odliv kapitálu;pátrání;jednání odloženo;cena;zájem o korunu;spoluprácí s;úspěšně oživili
+dramatické oslabení;zdražování;tvoří se zácpa;ceny;podpora koruny;strategické partnerství;záchranáři oživili
+euro prudce zdražilo;zdraží;dopravní zácpa;kurz;nové možnosti;trvalý mír;daroval miliony
+dolar vystřelil;varování;dlouhá kolona;akcie;celková modernizace;jednání o míru;lidé darovali
+tragická smrt;varuje;kilometrová kolona;rozpočet;trať zmodernizuje;uzavření příměří;úspěšná sbírka
+násilná smrt;koruna oslabila;nabírá zpoždění;investice;silnici opraví;vyhlášení příměří;ve sbírce se vybralo
+záhadná smrt;oslabení koruny;výpadek proudu;stavba;kompletní rekonstrukce;vyhlášení příměří;obrovská solidarita
+bojuje o život;koruna oslabuje;výpadek elektřiny;výstavba;stát investuje;rychlá záchrana;vlna solidarity
+umírá na;koruna ztrácí;plánovaná odstávka;žaloba;firma investuje;záchrana života;skutečný hrdina
+zahynul při;koruna ztratila;neplánovaná odstávka;rozsudek;evropská dotace;hasič zachránil;zachránce a hrdina
+zahynuli při,;kurz koruny klesl;vážné komplikace;vyšetřování;státní dotace;lékařka zachránila;se solidárností
+zahynula při;kurz koruny klesá;dopravní komplikace;policie;finanční příspěvek,;záchranáři zachránili;lékař vyléčil
+tragicky zahynul;tlak na korunu;vysoká pokuta;policií;státní příspěvek;davy vítaly;odborníci vyléčili
+oběť vraždy;nepříznivý kurz;milionová pokuta;inspekce;dostavěli úsek;fanoušci vítali;vědecký objev
+pokus o vraždu;na minimu;dostal pokutu;zvýšení;firmy dostavěly;starostka vítala;převratný objev
+dvojnásobná vražda;odliv investorů;neplatný doklad;kurz koruny;slavnostně otevřeli;pomáhají dobrovolně;zásadní průlom
+brutální vražda;nejistota na devizovém trhu;smlouva je neplatná;devizový trh;centrum otevřelo;přihlásili se dobrovolně;lékařský průlom
+hluboká krize;příčina smrti;narušení provozu;směnný kurz;obnovuje provoz;obětaví dobrovolníci;historický triumf
+energetická krize;vážná nehoda;narušení bezpečnosti;devizové rezervy;provoz obnovil;zlevnění energií;sportovní triumf
+vládní krize;smrtelná nehoda;narušení prostoru;Česká národní banka;stav se zlepšil;zlevnění potravin;olympijské zlato
+humanitární krize;hromadná autonehoda;finanční propadák;bankovní rada;nárůst platů;zboží zlevní;světový šampion
+ekonomická krize;zemřel při;propadl u;úrokové sazby;vláda podpořila;výrazná sleva;olympijský šampion
+brutálně zaútočili;zemřela při;propadli v;měnová politika;finanční podpora;desítky dobrovolníků;mistr světa
+desítky zraněných;náhle zemřel;velká škoda;kurzovní lístek;vývojáři představili;prestižní ocenění;mistr Evropy
+vážná zranění;náhle zemřela;velká škoda;česká vláda;sklidil potlesk;významná cena;velký úspěch
+teroristický útok;zřítil se,;vyčíslené škody;jednání vlády;tým vyhrál;státní vyznamenání;projekt uspěl
+ozbrojený útok;zřítila se;nevyčíslitelné škody;senát schválil;lidé připomněli;zlatá medaile;firma uspěla
+raketový útok;zřítily se;nedostatek léků;parlament projedná;koaliční dohoda;cenná medaile;
+dronový útok;zřítili se;nedostatek pracovníků;návrh zákona;vláda přidá;cenné medaile;
+masivní útok;zřícení budovy;finanční krach;novela zákona;vláda schválila;nový rekord;
+vlna útoků;zřícení mostu;podnikatel zkrachoval;prezident podepsal;;absolutní rekord;
+střelba ve škole;zkolaboval v;vyhlásil bankrot;strany podepsaly;;rekordní zájem;
+střelba v centru;zkolabovalo v;osobní bankrot;odmítl návrh;;rekordní výsledek;
+střílel do;zkolabovala v;obrovský dluh;odmítl komentovat;;zasloužený postup,;
+střílela po;doprava zkolabovala;nesplacené dluhy;vedení odvolalo;;tým postoupil;
+zastřelil muže;systém zkolaboval;nedostupné;poklidná demonstrace;;jasné vítězství;
+zastřelila partnera;hrozba sankcí;připlatí;tisíce protestujících;;volební vítězství;
+útok nožem;únik dat;neshodli;opozice kritizuje,;;obnovují provoz;
+pobodání v;únik plynu;násilí;právní spor;;stabilizovala;
+pobodal muže;únik chemikálií;znečištění;soudní spory;;vyznamenal;
+pobodala ženu;podezření na sabotáž;agresivní;nejvyšší soud;;;
+pokus o znásilnění;úmyslná sabotáž;agresivní jízda;ústavní soud;;;
+únos dítěte;masivní kyberútok;;podaná žaloba;;;
+úmyslné žhářství;cíl kyberútoku;;padl rozsudek;;;
+šíření epidemie;domácnosti bez tepla;;probíhá vyšetřování;;;
+otrávil se;obyvatelé bez vody;;kriminální policie;;;
+otrávila se;prudké zdražování;;státní inspekce;;;
