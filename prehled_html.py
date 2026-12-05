@@ -1,5 +1,10 @@
 import json
-from IPython.display import HTML, display
+from IPython.display import HTML, JSON, display
+
+from sentiment import nacti_slovnik_z_csv
+from zpravy import stahni_zpravy
+from csu import ziskej_indikator_duvery_csu_presne
+from kurzy_cnb import nacti_kurzy_vsechny_meny_cnb
 
 
 def vykresli_html_prehled(
@@ -10,26 +15,64 @@ def vykresli_html_prehled(
     kurzy_dict,
     vychozi_mena="EUR",
     zakladni_skore=0.0,
+    csv_slova_zdroj="https://raw.githubusercontent.com/JanPrichzi/Projek_Prehled_Python/main/slova.csv",
 ):
-    data_payload = {
-        "skoreZprav": round(float(skore_zprav), 2),
-        "zakladniSkore": round(float(zakladni_skore), 2),
-        "clanky": detaily_clanku,
-        "indexDuvery": index_duvery,
-        "obdobiDuvery": obdobi_duvery or "",
-        "kurzy": kurzy_dict,
-        "vychoziMena": vychozi_mena if vychozi_mena in kurzy_dict else (next(iter(kurzy_dict), "EUR")),
-    }
+    def vytvor_payload(skore, clanky, idx_duvery, obd_duvery, kurzy):
+        return {
+            "skoreZprav": round(float(skore), 2),
+            "zakladniSkore": round(float(zakladni_skore), 2),
+            "clanky": clanky,
+            "indexDuvery": idx_duvery,
+            "obdobiDuvery": obd_duvery or "",
+            "kurzy": kurzy,
+            "vychoziMena": vychozi_mena if vychozi_mena in kurzy else (next(iter(kurzy), "EUR")),
+        }
+
+    # Callback funkce, kterou zavolá tlačítko "Znovu načíst data" z HTML v Google Colabu
+    def _obnovit_data_colab_callback():
+        novy_slovnik = nacti_slovnik_z_csv(csv_slova_zdroj, oddelovac=";")
+        nove_skore, nove_detaily = stahni_zpravy(
+            vrat_detaily=True,
+            slovnik_podle_vahy=novy_slovnik,
+            zakladni_skore=zakladni_skore,
+        )
+        novy_index, nove_obdobi = ziskej_indikator_duvery_csu_presne(vrat_obdobi=True)
+        try:
+            nove_kurzy = nacti_kurzy_vsechny_meny_cnb(okno_dni=90, neutralni_pasmo_pct=0.5)
+        except Exception:
+            nove_kurzy = {}
+
+        return JSON(vytvor_payload(nove_skore, nove_detaily, novy_index, nove_obdobi, nove_kurzy))
+
+    try:
+        from google.colab import output
+        output.register_callback("obnovit_data_6", _obnovit_data_colab_callback)
+    except ImportError:
+        pass
+
+    data_payload = vytvor_payload(
+        skore_zprav,
+        detaily_clanku,
+        index_duvery,
+        obdobi_duvery,
+        kurzy_dict,
+    )
     json_data = json.dumps(data_payload, ensure_ascii=False)
 
     html_code = f"""
     <div id="app-root-6" style="font-family: Inter, system-ui, -apple-system, sans-serif; margin: 16px 0;">
       <style>
+        .toolbar-6 {{
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 10px;
+        }}
         .btn-spustit {{
           background: linear-gradient(135deg, #1e293b, #0f172a);
           color: #ffffff;
           border: none;
-          padding: 12px 22px;
+          padding: 12px 20px;
           font-size: 15px;
           font-weight: 600;
           border-radius: 10px;
@@ -37,12 +80,32 @@ def vykresli_html_prehled(
           box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
           transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
         }}
-        .btn-spustit:hover {{
+        .btn-spustit:hover:not(:disabled) {{
           transform: translateY(-1px);
           box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
         }}
-        .btn-spustit:active {{
+        .btn-spustit:active:not(:disabled) {{
           transform: translateY(0);
+        }}
+        .btn-spustit:disabled {{
+          opacity: 0.65;
+          cursor: wait;
+        }}
+        .btn-secondary-6 {{
+          background: #ffffff;
+          color: #0f172a;
+          border: 1.5px solid #cbd5e1;
+          box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        }}
+        .btn-secondary-6:hover:not(:disabled) {{
+          border-color: #0f172a;
+          background: #f8fafc;
+        }}
+        .status-msg-6 {{
+          font-size: 13px;
+          font-weight: 600;
+          color: #334155;
+          margin-left: 4px;
         }}
 
         .dashboard-card {{
@@ -270,9 +333,18 @@ def vykresli_html_prehled(
         }}
       </style>
 
-      <button id="btn-spustit-6" class="btn-spustit" onclick="spustitDashboard6()">
-        ▶ Spustit přehled
-      </button>
+      <div class="toolbar-6">
+        <button id="btn-spustit-6" class="btn-spustit" onclick="spustitDashboard6()">
+          ▶ Spustit přehled
+        </button>
+        <button id="btn-reload-6" class="btn-spustit btn-secondary-6 colab-only-btn" onclick="znovuNacistData6()">
+          🔄 Znovu načíst data (API / RSS)
+        </button>
+        <button id="btn-download-6" class="btn-spustit btn-secondary-6 colab-only-btn" onclick="stahnoutStandaloneHtml6()">
+          ⬇ Stáhnout HTML
+        </button>
+        <span id="colab-status-6" class="status-msg-6 colab-only-btn"></span>
+      </div>
 
       <div id="dashboard-card-6" class="dashboard-card">
         <div id="top-row-6" class="top-row">
@@ -342,7 +414,7 @@ def vykresli_html_prehled(
       </div>
 
       <script>
-        const PAYLOAD_6 = {json_data};
+        let PAYLOAD_6 = {json_data};
 
         function formatCzNumber(num, decimals = 2) {{
           return Number(num).toLocaleString("cs-CZ", {{
@@ -435,14 +507,19 @@ def vykresli_html_prehled(
           csuPeriodEl.textContent = csuPeriod ? `${{csuPeriod}}` : "";
 
           const selectEl = document.getElementById("currency-select-6");
+          const aktualneVybrana = selectEl.value;
           const kody = Object.keys(PAYLOAD_6.kurzy || {{}}).sort();
-          if (selectEl.options.length === 0 && kody.length > 0) {{
+          selectEl.innerHTML = "";
+          if (kody.length > 0) {{
+            const cilovaMena = (aktualneVybrana && PAYLOAD_6.kurzy[aktualneVybrana])
+              ? aktualneVybrana
+              : PAYLOAD_6.vychoziMena;
             kody.forEach((kod) => {{
               const opt = document.createElement("option");
               const m = PAYLOAD_6.kurzy[kod];
               opt.value = kod;
               opt.textContent = `${{kod}} – ${{m.nazev}}`;
-              if (kod === PAYLOAD_6.vychoziMena) {{
+              if (kod === cilovaMena) {{
                 opt.selected = true;
               }}
               selectEl.appendChild(opt);
@@ -471,6 +548,108 @@ def vykresli_html_prehled(
           document.getElementById("kurz-odchylka-6").textContent = `${{sign}}${{formatCzNumber(info.odchylka_pct, 2)}} %`;
           document.getElementById("kurz-export-6").textContent = info.export_stav;
           document.getElementById("kurz-import-6").textContent = info.import_stav;
+        }}
+
+        async function znovuNacistData6() {{
+          const btnReload = document.getElementById("btn-reload-6");
+          const statusEl = document.getElementById("colab-status-6");
+
+          if (typeof google === "undefined" || !google.colab || !google.colab.kernel) {{
+            statusEl.textContent = "⚠️ Obnova API funguje pouze v aktivním Google Colabu.";
+            return;
+          }}
+
+          btnReload.disabled = true;
+          btnReload.textContent = "⏳ Stahuji čerstvá data...";
+          statusEl.textContent = "";
+
+          try {{
+            const result = await google.colab.kernel.invokeFunction("obnovit_data_6", [], {{}});
+            let novyPayload = result && result.data && result.data["application/json"];
+            if (typeof novyPayload === "string") {{
+              novyPayload = JSON.parse(novyPayload);
+            }}
+            if (novyPayload) {{
+              PAYLOAD_6 = novyPayload;
+              spustitDashboard6();
+              const cas = new Date().toLocaleTimeString("cs-CZ");
+              statusEl.textContent = `✅ Aktualizováno v ${{cas}}`;
+            }} else {{
+              statusEl.textContent = "⚠️ Nepodařilo se přečíst odpověď z Pythonu.";
+            }}
+          }} catch (err) {{
+            statusEl.textContent = "⚠️ Chyba spojení s Colabem – spusťte buňku znovu.";
+            console.error(err);
+          }} finally {{
+            btnReload.disabled = false;
+            btnReload.textContent = "🔄 Znovu načíst data (API / RSS)";
+          }}
+        }}
+
+        function stahnoutStandaloneHtml6() {{
+          const root = document.getElementById("app-root-6");
+          const clone = root.cloneNode(true);
+
+          // Odstraníme tlačítka a stavový text určený jen pro Colab
+          clone.querySelectorAll(".colab-only-btn").forEach((el) => el.remove());
+
+          // Odstraníme původní skript a nahradíme ho čistou verzí s aktuálními daty
+          clone.querySelectorAll("script").forEach((el) => el.remove());
+
+          // Uvedeme klon karty do čistého výchozího stavu
+          const cardClone = clone.querySelector("#dashboard-card-6");
+          if (cardClone) cardClone.classList.remove("visible");
+
+          const topRowClone = clone.querySelector("#top-row-6");
+          if (topRowClone) topRowClone.classList.remove("expanded");
+
+          const btnClone = clone.querySelector("#btn-spustit-6");
+          if (btnClone) btnClone.textContent = "▶ Spustit přehled";
+
+          const hintClone = clone.querySelector("#score-hint-6");
+          if (hintClone) hintClone.textContent = "Kliknutím zobrazíte detail článků";
+
+          const selectClone = clone.querySelector("#currency-select-6");
+          if (selectClone) selectClone.innerHTML = "";
+
+          const standaloneScript = [
+            "<script>",
+            "const PAYLOAD_6 = " + JSON.stringify(PAYLOAD_6) + ";",
+            formatCzNumber.toString(),
+            spustitDashboard6.toString(),
+            prepniDetailyZprav6.toString(),
+            komentarDuvery6.toString(),
+            naplnData6.toString(),
+            aktualizujKurz6.toString(),
+            "</" + "script>"
+          ].join("\\n");
+
+          const fullHtml = [
+            "<!DOCTYPE html>",
+            '<html lang="cs">',
+            "<head>",
+            '  <meta charset="UTF-8">',
+            '  <meta name="viewport" content="width=device-width, initial-scale=1.0">',
+            "  <title>Přehled nálady ve společnosti a kurzů ČNB</title>",
+            "</head>",
+            '<body style="background-color: #f1f5f9; margin: 0; padding: 24px; display: flex; justify-content: center;">',
+            '  <div style="width: 100%; max-width: 1480px;">',
+            "    " + clone.outerHTML,
+            "    " + standaloneScript,
+            "  </div>",
+            "</body>",
+            "</html>"
+          ].join("\\n");
+
+          const blob = new Blob([fullHtml], {{ type: "text/html;charset=utf-8" }});
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "prehled_nalady_a_kurzu.html";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
         }}
       </script>
     </div>
