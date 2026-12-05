@@ -91,4 +91,5 @@ vykresli_html_prehled(
     kurzy_dict=vsechny_kurzy_cnb,
     vychozi_mena="EUR",
     zakladni_skore=ZAKLADNI_SKORE,
+    csv_slova_zdroj=CSV_SLOVA_ZDROJ,
 )
