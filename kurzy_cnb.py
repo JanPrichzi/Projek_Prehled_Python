@@ -3,102 +3,108 @@ import requests
 
 def nacti_kurzy_vsechny_meny_cnb(okno_dni=90, neutralni_pasmo_pct=0.5):
     """
-    Stáhne aktuální denní kurzy všech měn z ČNB a spočítá jejich
-    90denní klouzavý průměr a procentuální odchylku.
+    Stáhne aktuální denní i historické kurzy všech měn přes oficiální REST API ČNB
+    (formát JSON), spočítá 90denní klouzavý průměr a procentuální odchylku.
     Vrací slovník {kod_meny: {...}}.
     """
-    url_denni = "https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/denni_kurz.txt"
+    base_url = "https://api.cnb.cz/cnbapi/exrates"
+    hlavicky = {
+        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (Python-Projekt-Prehled)",
+    }
 
-    odpoved = requests.get(url_denni, timeout=15)
-    odpoved.raise_for_status()
-    radky = odpoved.text.splitlines()
+    # Použití Session zrychlí komunikaci (znovupoužije jedno zabezpečené spojení)
+    with requests.Session() as session:
+        session.headers.update(hlavicky)
 
-    datum_kurzu = radky[0].split()[0] if radky else "neznámé"
-    rok = datum_kurzu.split(".")[-1] if "." in datum_kurzu else "2026"
+        # 1. Stažení aktuálního denního kurzovního lístku
+        resp_denni = session.get(f"{base_url}/daily", params={"lang": "CZ"}, timeout=15)
+        resp_denni.raise_for_status()
+        denni_rates = resp_denni.json().get("rates", [])
 
-    def nacti_rok_kurzy(r):
-        u = f"https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/rok.txt?rok={r}"
-        resp = requests.get(u, timeout=15)
-        if resp.status_code != 200:
-            return {}, []
-        lines = resp.text.splitlines()
-        if not lines:
-            return {}, []
-        hdr = lines[0].split("|")
-        col_map = {}
-        for idx, item in enumerate(hdr[1:], start=1):
-            parts = item.strip().split()
-            if len(parts) == 2:
-                mnoz = float(parts[0].replace(",", "."))
-                kod = parts[1].strip()
-                col_map[kod] = (idx, mnoz)
-        return col_map, lines[1:]
+        if not denni_rates:
+            return {}
 
-    col_map_akt, data_akt = nacti_rok_kurzy(rok)
-    col_map_pred, data_pred = nacti_rok_kurzy(str(int(rok) - 1))
+        # Zjištění data platnosti (API vrací formát YYYY-MM-DD, převedeme na DD.MM.RRRR)
+        valid_for = denni_rates[0].get("validFor", "")
+        casti_data = valid_for.split("-")
+        if len(casti_data) == 3:
+            rok = casti_data[0]
+            datum_kurzu = f"{casti_data[2]}.{casti_data[1]}.{casti_data[0]}"
+        else:
+            rok = "2026"
+            datum_kurzu = valid_for or "neznámé"
 
+        # 2. Stažení historických denních kurzů za předchozí a aktuální rok
+        historie_podle_meny = {}
+        for r in (str(int(rok) - 1), rok):
+            resp_rok = session.get(f"{base_url}/daily-year", params={"year": r}, timeout=20)
+            if resp_rok.status_code != 200:
+                continue
+
+            for polozka in resp_rok.json().get("rates", []):
+                kod_h = polozka.get("currencyCode")
+                mnoz_h = float(polozka.get("amount") or 1)
+                kurz_h = polozka.get("rate")
+                datum_h = polozka.get("validFor", "")
+
+                if kod_h and kurz_h is not None:
+                    historie_podle_meny.setdefault(kod_h, []).append(
+                        (datum_h, float(kurz_h) / mnoz_h)
+                    )
+
+    # 3. Výpočet 90denního průměru a odchylky pro každou měnu
     vysledky = {}
 
-    for radek in radky[2:]:
-        casti = radek.split("|")
-        if len(casti) >= 5:
-            zeme = casti[0].strip()
-            mena_nazev = casti[1].strip()
-            mnozstvi = float(casti[2].strip().replace(",", "."))
-            kod = casti[3].strip()
-            kurz_raw = float(casti[4].strip().replace(",", "."))
-            aktualni_kurz = kurz_raw / mnozstvi
+    for polozka in denni_rates:
+        kod = polozka.get("currencyCode", "").strip()
+        if not kod:
+            continue
 
-            historie = []
-            if kod in col_map_pred:
-                idx_p, mnoz_p = col_map_pred[kod]
-                for r in data_pred:
-                    p = r.split("|")
-                    if len(p) > idx_p:
-                        try:
-                            historie.append(float(p[idx_p].strip().replace(",", ".")) / mnoz_p)
-                        except ValueError:
-                            pass
+        zeme = polozka.get("country", "").strip()
+        mena_nazev = polozka.get("currency", "").strip()
+        mnozstvi = float(polozka.get("amount") or 1)
+        kurz_raw = float(polozka.get("rate", 0.0))
+        aktualni_kurz = kurz_raw / mnozstvi
 
-            if kod in col_map_akt:
-                idx_a, mnoz_a = col_map_akt[kod]
-                for r in data_akt:
-                    p = r.split("|")
-                    if len(p) > idx_a:
-                        try:
-                            historie.append(float(p[idx_a].strip().replace(",", ".")) / mnoz_a)
-                        except ValueError:
-                            pass
+        # Seřadíme historii chronologicky podle data (YYYY-MM-DD)
+        zaznamy_meny = sorted(historie_podle_meny.get(kod, []), key=lambda x: x[0])
 
-            posledni_okno = historie[-okno_dni:] if historie else [aktualni_kurz]
-            ma90 = sum(posledni_okno) / len(posledni_okno)
-            odchylka_pct = ((aktualni_kurz - ma90) / ma90) * 100
+        # Pojistka: pokud aktuální den ještě není v ročním výpisu, doplníme ho
+        if valid_for and not any(d == valid_for for d, _ in zaznamy_meny):
+            zaznamy_meny.append((valid_for, aktualni_kurz))
 
-            if odchylka_pct > neutralni_pasmo_pct:
-                export_stav = "Výhodnější 😊"
-                import_stav = "Nevýhodnější 😞"
-                souhrn = f"Výhoda pro exportéry ({odchylka_pct:+.2f} % nad MA{okno_dni})"
-            elif odchylka_pct < -neutralni_pasmo_pct:
-                export_stav = "Nevýhodnější 😞"
-                import_stav = "Výhodnější 😊"
-                souhrn = f"Výhoda pro importéry ({odchylka_pct:+.2f} % pod MA{okno_dni})"
-            else:
-                export_stav = "Neutrální 😐"
-                import_stav = "Neutrální 😐"
-                souhrn = f"Neutrální pásmo (±{neutralni_pasmo_pct} % kolem MA{okno_dni})"
+        historie = [k for _, k in zaznamy_meny]
 
-            vysledky[kod] = {
-                "kod": kod,
-                "nazev": mena_nazev,
-                "zeme": zeme,
-                "datum": datum_kurzu,
-                "aktualni_kurz": round(aktualni_kurz, 3),
-                "ma90": round(ma90, 3),
-                "odchylka_pct": round(odchylka_pct, 2),
-                "export_stav": export_stav,
-                "import_stav": import_stav,
-                "souhrn": souhrn,
-            }
+        posledni_okno = historie[-okno_dni:] if historie else [aktualni_kurz]
+        ma90 = sum(posledni_okno) / len(posledni_okno)
+        odchylka_pct = ((aktualni_kurz - ma90) / ma90) * 100
+
+        if odchylka_pct > neutralni_pasmo_pct:
+            export_stav = "Výhodnější 😊"
+            import_stav = "Nevýhodnější 😞"
+            souhrn = f"Výhoda pro exportéry ({odchylka_pct:+.2f} % nad MA{okno_dni})"
+        elif odchylka_pct < -neutralni_pasmo_pct:
+            export_stav = "Nevýhodnější 😞"
+            import_stav = "Výhodnější 😊"
+            souhrn = f"Výhoda pro importéry ({odchylka_pct:+.2f} % pod MA{okno_dni})"
+        else:
+            export_stav = "Neutrální 😐"
+            import_stav = "Neutrální 😐"
+            souhrn = f"Neutrální pásmo (±{neutralni_pasmo_pct} % kolem MA{okno_dni})"
+
+        vysledky[kod] = {
+            "kod": kod,
+            "nazev": mena_nazev,
+            "zeme": zeme,
+            "datum": datum_kurzu,
+            "aktualni_kurz": round(aktualni_kurz, 3),
+            "ma90": round(ma90, 3),
+            "odchylka_pct": round(odchylka_pct, 2),
+            "export_stav": export_stav,
+            "import_stav": import_stav,
+            "souhrn": souhrn,
+        }
 
     return vysledky
 
